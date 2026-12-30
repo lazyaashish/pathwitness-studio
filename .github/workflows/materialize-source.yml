@@ -1,0 +1,69 @@
+name: Materialize verified source archive
+on:
+  push:
+    branches: [source-tree-release]
+    paths: ['.github/workflows/materialize-source.yml']
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract exact source into temporary directory
+        run: |
+          set -eu
+          echo '4025d4c5929abf5363031086aa5e1066fd32934ecefb930f342d46df147049d4  pathwitness-studio-source.zip' | sha256sum --check
+          python - <<'PY'
+          import pathlib, stat, zipfile
+          out = pathlib.Path('/tmp/pathwitness-source')
+          allowed_dirs = {'demo', 'docs', 'pathwitness', 'tests', 'tools', '.github'}
+          allowed_files = {'README.md', 'INTERVIEW.md', 'pyproject.toml', '.gitignore'}
+          with zipfile.ZipFile('pathwitness-studio-source.zip') as z:
+              infos = [i for i in z.infolist() if not i.is_dir()]
+              assert len(infos) == 63 and sum(i.file_size for i in infos) == 415096
+              names = set()
+              for i in infos:
+                  p = pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in i.filename
+                  assert not stat.S_ISLNK(i.external_attr >> 16)
+                  assert (len(p.parts) == 1 and str(p) in allowed_files) or (len(p.parts) > 1 and p.parts[0] in allowed_dirs)
+                  assert i.filename not in names
+                  names.add(i.filename)
+                  target = out.joinpath(*p.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(z.read(i))
+              assert '.github/workflows/verify.yml' in names
+          PY
+      - name: Run exact release source tests before publication
+        working-directory: /tmp/pathwitness-source
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/js/*.test.mjs
+          python -m tools.freeze_demo --check
+      - name: Publish source to staging branch only
+        run: |
+          set -eu
+          test "$(git branch --show-current)" = 'source-tree-release'
+          python - <<'PY'
+          import pathlib, zipfile
+          with zipfile.ZipFile('pathwitness-studio-source.zip') as z:
+              for i in z.infolist():
+                  if i.is_dir() or i.filename == '.github/workflows/verify.yml':
+                      continue
+                  p = pathlib.Path(i.filename)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(z.read(i))
+          PY
+          git add -- README.md INTERVIEW.md pyproject.toml .gitignore demo docs pathwitness tests tools
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Materialize exact tested PathWitness source archive'
+          git push origin HEAD:refs/heads/source-tree-release

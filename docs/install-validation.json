@@ -1,0 +1,11 @@
+{
+  "wheel_bytes": 39523,
+  "sha256": "5c60875be0a901c63302a41040b1b3c659256dbd49d158d08ef646e6c3762efa",
+  "wheel_members": 21,
+  "exact_runtime_files": 16,
+  "cli_receipts": 2,
+  "http_receipts": 1,
+  "verified_prefix_records": 3,
+  "exact_web_assets": 5,
+  "outside_checkout": true
+}

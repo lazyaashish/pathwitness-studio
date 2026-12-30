@@ -19,7 +19,9 @@ CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'sel
 STORIES={"baseline","revision","invalid","conflict","conditional"}
 
 def query(url, allowed, required=()):
-    q=parse_qs(url.query,keep_blank_values=True,strict_parsing=True,max_num_fields=5)
+    # Python 3.10 rejects an empty query under strict_parsing; no query is valid.
+    # Keep strict parsing for nonempty queries, including malformed fields.
+    q=parse_qs(url.query,keep_blank_values=True,strict_parsing=True,max_num_fields=5) if url.query else {}
     if set(q)-set(allowed) or set(required)-set(q) or any(len(v)!=1 for v in q.values()):
         raise ContractError("unexpected, missing or repeated query parameters")
     return {k:v[0] for k,v in q.items()}

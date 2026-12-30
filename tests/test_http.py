@@ -94,6 +94,17 @@ class HttpTests(unittest.TestCase):
         self.j("POST","/api/preview",{"request":r},expected=403)
         self.assertEqual(Store(self.db).head("Other")["generation"],0)
         self.assertEqual(self.j("GET","/api/head")["generation"],0)
+    def test_queryless_and_malformed_queries(self):
+        # Python 3.10's strict parser rejects empty input; the server must
+        # accept queryless routes without relaxing validation of nonempty queries.
+        self.assertEqual(self.j("GET","/api/head")["generation"],0)
+        self.assertEqual(self.j("GET","/api/history")["current_head"]["generation"],0)
+        self.j("GET","/api/history?limit",expected=400)
+        self.j("GET","/api/history?limit=1&&before=2",expected=400)
+        self.j("GET","/api/demo-request",expected=400)
+        self.j("GET","/api/head?unknown=1",expected=400)
+        self.j("GET","/api/head?&",expected=400)
+
     def test_static_assets_and_csp(self):
         for path in ("/","/style.css","/app.mjs","/view.mjs","/render.mjs"):
             status,h,b=self.req("GET",path)

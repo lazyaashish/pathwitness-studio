@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathwitness-studio"
+version = "0.1.0"
+description = "Local synthetic revision-bound course planning witness and evidence workshop"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+pathwitness = "pathwitness.__main__:main"
+pathwitness-workshop = "pathwitness.server:main"
+
+[tool.setuptools]
+packages = ["pathwitness"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pathwitness = ["web/index.html", "web/style.css", "web/app.mjs", "web/view.mjs", "web/render.mjs"]

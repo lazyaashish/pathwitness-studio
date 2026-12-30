@@ -1,0 +1,527 @@
+{
+  "analytic_stress": [
+    {
+      "case": "feasible",
+      "catalog": "ca8eea407e05502a5eaf7d15728796812112310cac00250844e7fb976f37a1e7",
+      "context": "8df729c15949f328a204c7a8e00076f8f5a64e45b959d22d9b4b2326164d960e",
+      "courses": 24,
+      "one_node_reason": "node-budget",
+      "one_node_status": "unknown",
+      "solver": {
+        "median_ms": 4.832184,
+        "nodes": 34,
+        "samples_ms": [
+          5.150827,
+          4.832184,
+          11.996827,
+          2.411069,
+          2.23919
+        ],
+        "work": {
+          "allocation_nodes": 9,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 0,
+          "schedule_nodes": 25
+        }
+      },
+      "status": "feasible",
+      "terms": 6
+    },
+    {
+      "case": "infeasible",
+      "catalog": "ca8eea407e05502a5eaf7d15728796812112310cac00250844e7fb976f37a1e7",
+      "context": "84e0d4caaf484b1fecf20d641bafe50c0d89533909b135dddf6241a081c1daed",
+      "courses": 24,
+      "one_node_reason": "node-budget",
+      "one_node_status": "unknown",
+      "solver": {
+        "median_ms": 1.222418,
+        "nodes": 24,
+        "samples_ms": [
+          1.558325,
+          0.715018,
+          1.222418,
+          0.316462,
+          1.884909
+        ],
+        "work": {
+          "allocation_nodes": 0,
+          "checked_witnesses": 0,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 1,
+          "schedule_nodes": 24
+        }
+      },
+      "status": "infeasible",
+      "terms": 6
+    },
+    {
+      "case": "conditional",
+      "catalog": "15f2caef95f1a1baeb8d63c6615e5e298618fcb4d61e51fbd1c44d2229f9d446",
+      "context": "f9daa720062943d6ecd26ace68c74317f64e1bcc01d05ff5312871c871497f9f",
+      "courses": 24,
+      "one_node_reason": "node-budget",
+      "one_node_status": "unknown",
+      "solver": {
+        "median_ms": 2.418465,
+        "nodes": 42,
+        "samples_ms": [
+          2.418465,
+          3.844443,
+          1.370334,
+          0.809024,
+          3.258306
+        ],
+        "work": {
+          "allocation_nodes": 17,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 8,
+          "rejected_placement": 0,
+          "schedule_nodes": 25
+        }
+      },
+      "status": "unknown",
+      "terms": 6
+    }
+  ],
+  "format": "pathwitness-benchmark-v1",
+  "limitations": "Synthetic mandatory-course cases, many with one legal term each; two overlap fixtures permit two terms and shared requirement eligibility. Cartesian enumerates even illegal assignments; solver nodes and oracle complete assignments are different units. Status agreement only; search need not yield identical witnesses. Timings include Python validation and search; independent witness recheck is outside timing. No worst-case, real catalog, optimization or production claim.",
+  "paired": [
+    {
+      "cartesian": {
+        "allocation_assignments": 246,
+        "median_ms": 1.571878,
+        "samples_ms": [
+          5.780259,
+          9.620431,
+          0.75934,
+          1.571878,
+          1.529202
+        ],
+        "term_assignments": 378
+      },
+      "case": "feasible",
+      "catalog": "2c0afaa57fb559594aecb2089d177a75346fc404eacc60a50167487b539dabf6",
+      "context": "8261fb69fdfc837667d8412874edffca296b7403bd13b462a9f81e2ff1cd3441",
+      "courses": 6,
+      "solver": {
+        "median_ms": 1.986994,
+        "nodes": 10,
+        "samples_ms": [
+          2.486045,
+          0.442338,
+          0.337071,
+          5.923573,
+          1.986994
+        ],
+        "work": {
+          "allocation_nodes": 3,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 0,
+          "schedule_nodes": 7
+        }
+      },
+      "status": "feasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 0,
+        "median_ms": 7.648514,
+        "samples_ms": [
+          7.648514,
+          5.163421,
+          10.34182,
+          4.411474,
+          25.404053
+        ],
+        "term_assignments": 729
+      },
+      "case": "infeasible",
+      "catalog": "2c0afaa57fb559594aecb2089d177a75346fc404eacc60a50167487b539dabf6",
+      "context": "0c17f5a0cb424730c579a30af4b9f2ae4c88e7e8f3a9f89dc51f8c49c6df75d4",
+      "courses": 6,
+      "solver": {
+        "median_ms": 0.668073,
+        "nodes": 6,
+        "samples_ms": [
+          0.668073,
+          1.008487,
+          1.494216,
+          0.146985,
+          0.137738
+        ],
+        "work": {
+          "allocation_nodes": 0,
+          "checked_witnesses": 0,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 1,
+          "schedule_nodes": 6
+        }
+      },
+      "status": "infeasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 729,
+        "median_ms": 5.436623,
+        "samples_ms": [
+          4.728748,
+          3.243699,
+          6.128086,
+          5.514588,
+          5.436623
+        ],
+        "term_assignments": 729
+      },
+      "case": "conditional",
+      "catalog": "0eb2e7efcf1c6e2bd8fb8aa586d58b299c38d79d0a2ba344750b80a278d5066a",
+      "context": "3c0a8b2e6cc478eef33e5c6a266e04e00b20068dccdce28aab6389665828dad1",
+      "courses": 6,
+      "solver": {
+        "median_ms": 1.658203,
+        "nodes": 12,
+        "samples_ms": [
+          9.923779,
+          1.566364,
+          1.658203,
+          1.151535,
+          2.697227
+        ],
+        "work": {
+          "allocation_nodes": 5,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 2,
+          "rejected_placement": 0,
+          "schedule_nodes": 7
+        }
+      },
+      "status": "unknown",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 2190,
+        "median_ms": 20.357871,
+        "samples_ms": [
+          20.924821,
+          20.357871,
+          20.498414,
+          20.147056,
+          16.355022
+        ],
+        "term_assignments": 3321
+      },
+      "case": "feasible",
+      "catalog": "9c2429208ad186c5e97d92356a41615ed36429cab4c12e75eed1a8943d36a507",
+      "context": "8ed791e06a68831e963e10c9ff72530eb218cac0af1f36eaf5de01360d52d98c",
+      "courses": 8,
+      "solver": {
+        "median_ms": 1.680274,
+        "nodes": 12,
+        "samples_ms": [
+          1.899594,
+          0.836766,
+          4.013659,
+          1.680274,
+          1.227076
+        ],
+        "work": {
+          "allocation_nodes": 3,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 0,
+          "schedule_nodes": 9
+        }
+      },
+      "status": "feasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 0,
+        "median_ms": 34.195892,
+        "samples_ms": [
+          55.734192,
+          225.644664,
+          17.95778,
+          25.030253,
+          34.195892
+        ],
+        "term_assignments": 6561
+      },
+      "case": "infeasible",
+      "catalog": "9c2429208ad186c5e97d92356a41615ed36429cab4c12e75eed1a8943d36a507",
+      "context": "4ec628d7c6f3e4004782e88fa5f9e5a563ecbc889d7b545fe9e14a687bc8c4c0",
+      "courses": 8,
+      "solver": {
+        "median_ms": 0.45992,
+        "nodes": 8,
+        "samples_ms": [
+          0.897319,
+          0.267791,
+          0.45992,
+          0.381584,
+          2.532929
+        ],
+        "work": {
+          "allocation_nodes": 0,
+          "checked_witnesses": 0,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 1,
+          "schedule_nodes": 8
+        }
+      },
+      "status": "infeasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 6561,
+        "median_ms": 43.845107,
+        "samples_ms": [
+          79.419522,
+          32.918363,
+          43.845107,
+          159.163505,
+          24.432485
+        ],
+        "term_assignments": 6561
+      },
+      "case": "conditional",
+      "catalog": "5b86ae09976fb6d927411a89ca97cde36488f960f7d97dd4b62d7dbd45621f5c",
+      "context": "f568095c67ec8e53a2564207b4620c7640c033859f9bb13fc760d72650d4fb89",
+      "courses": 8,
+      "solver": {
+        "median_ms": 0.958132,
+        "nodes": 14,
+        "samples_ms": [
+          1.497402,
+          0.958132,
+          0.950799,
+          1.042991,
+          0.763108
+        ],
+        "work": {
+          "allocation_nodes": 5,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 2,
+          "rejected_placement": 0,
+          "schedule_nodes": 9
+        }
+      },
+      "status": "unknown",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 19686,
+        "median_ms": 381.171225,
+        "samples_ms": [
+          305.060983,
+          381.171225,
+          368.973324,
+          530.791512,
+          476.023403
+        ],
+        "term_assignments": 29646
+      },
+      "case": "feasible",
+      "catalog": "d5c3c69ce24273bf097a5b0d088b7ae7491c5f959e3e8a42652482fa2dcaa1b6",
+      "context": "8da701d91d1d7403ad2f56e0a30c1442ab6fa2e5b4ddbc2385d2960a43c64e1f",
+      "courses": 10,
+      "solver": {
+        "median_ms": 0.554037,
+        "nodes": 14,
+        "samples_ms": [
+          0.554037,
+          0.506507,
+          0.632333,
+          0.548466,
+          0.559718
+        ],
+        "work": {
+          "allocation_nodes": 3,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 0,
+          "schedule_nodes": 11
+        }
+      },
+      "status": "feasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 0,
+        "median_ms": 295.323936,
+        "samples_ms": [
+          522.867659,
+          630.510731,
+          288.305072,
+          191.681497,
+          295.323936
+        ],
+        "term_assignments": 59049
+      },
+      "case": "infeasible",
+      "catalog": "d5c3c69ce24273bf097a5b0d088b7ae7491c5f959e3e8a42652482fa2dcaa1b6",
+      "context": "c8cb891a9d07718cc4d12bfd921c79ee572d3193760394bdbe99751b7b57e276",
+      "courses": 10,
+      "solver": {
+        "median_ms": 1.156433,
+        "nodes": 10,
+        "samples_ms": [
+          3.368142,
+          1.156433,
+          2.393461,
+          0.207097,
+          0.173544
+        ],
+        "work": {
+          "allocation_nodes": 0,
+          "checked_witnesses": 0,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 1,
+          "schedule_nodes": 10
+        }
+      },
+      "status": "infeasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 59049,
+        "median_ms": 510.865492,
+        "samples_ms": [
+          544.881765,
+          482.064681,
+          683.53795,
+          510.865492,
+          369.957409
+        ],
+        "term_assignments": 59049
+      },
+      "case": "conditional",
+      "catalog": "4d0733463926aa4d67f1dbdd04704cea013899fff7671f1fc0c7f2a1dae846fc",
+      "context": "bff2122693cc40071110cc4b5e7a9eab3e7ed53fc7b3a3071303ae100b069bfe",
+      "courses": 10,
+      "solver": {
+        "median_ms": 0.963503,
+        "nodes": 16,
+        "samples_ms": [
+          2.238057,
+          0.963503,
+          3.531558,
+          0.438169,
+          0.37415
+        ],
+        "work": {
+          "allocation_nodes": 5,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 2,
+          "rejected_placement": 0,
+          "schedule_nodes": 11
+        }
+      },
+      "status": "unknown",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 3321,
+        "median_ms": 35.07624,
+        "samples_ms": [
+          33.297945,
+          34.79825,
+          35.07624,
+          55.949229,
+          61.266623
+        ],
+        "term_assignments": 3321
+      },
+      "case": "overlap-feasible",
+      "catalog": "2d7fbaf82aabea297cb9719aafa9d940c3975c4e47734eb452151a772c22a2fc",
+      "context": "21d69a187f1cc0fa3226f506d8316885f378788f58b93d2f22902b8cd490d13f",
+      "courses": 8,
+      "solver": {
+        "median_ms": 0.584173,
+        "nodes": 18,
+        "samples_ms": [
+          1.511007,
+          0.584173,
+          0.409306,
+          0.511767,
+          4.32923
+        ],
+        "work": {
+          "allocation_nodes": 9,
+          "checked_witnesses": 1,
+          "pruned_credits": 0,
+          "pruned_requirements": 0,
+          "rejected_placement": 4,
+          "schedule_nodes": 9
+        }
+      },
+      "status": "feasible",
+      "terms": 2
+    },
+    {
+      "cartesian": {
+        "allocation_assignments": 459270,
+        "median_ms": 2083.938248,
+        "samples_ms": [
+          2083.938248,
+          1572.461787,
+          2807.28819,
+          1832.386709,
+          2595.413292
+        ],
+        "term_assignments": 6561
+      },
+      "case": "overlap-infeasible",
+      "catalog": "47599e29f941c4ef07668ae2bfa0ed15855bcecd58705058a391bc941ee30a94",
+      "context": "74546dc8a6b6b7deac2b12eca58647ef870bf7ea5e73aa1aec35047b40d21991",
+      "courses": 8,
+      "solver": {
+        "median_ms": 47.809724,
+        "nodes": 6831,
+        "samples_ms": [
+          48.073799,
+          36.017712,
+          53.193979,
+          43.191414,
+          47.809724
+        ],
+        "work": {
+          "allocation_nodes": 6580,
+          "checked_witnesses": 0,
+          "pruned_credits": 0,
+          "pruned_requirements": 4410,
+          "rejected_placement": 112,
+          "schedule_nodes": 251
+        }
+      },
+      "status": "infeasible",
+      "terms": 2
+    }
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "repetitions": 5
+}

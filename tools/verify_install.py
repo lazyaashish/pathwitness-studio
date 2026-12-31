@@ -1,5 +1,6 @@
 """Run a clean installed-wheel CLI/HTTP journey from outside source checkout."""
 import argparse
+from email.parser import BytesParser
 import hashlib
 import http.client
 import json
@@ -23,6 +24,10 @@ def run(python,wheel,source):
         assert {n for n in names if n.startswith("pathwitness/")}==FILES
         assert all(z.read(n)==(source/n).read_bytes() for n in FILES)
         assert all(n.startswith("pathwitness/") or n.startswith("pathwitness_studio-0.1.0.dist-info/") for n in names)
+        metadata=BytesParser().parsebytes(z.read("pathwitness_studio-0.1.0.dist-info/METADATA"))
+        assert metadata.get_all("Provides-Extra")==["browser-test"]
+        deps=metadata.get_all("Requires-Dist") or []
+        assert len(deps)==1 and deps[0].startswith("playwright") and 'extra == "browser-test"' in deps[0],deps
     with tempfile.TemporaryDirectory(prefix="pathwitness-installed-") as t:
         root=Path(t)
         env={k:v for k,v in __import__("os").environ.items() if k not in ("PYTHONPATH","PYTHONHOME")}

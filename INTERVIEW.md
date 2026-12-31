@@ -26,3 +26,7 @@ The core problem is distinguishing an outdated plan, actual impossibility and mi
 - In a disposable DB, preview two requests against same head; save the first; prove second commit rejected; retry first exact request and inspect unchanged history. Download evidence and check against an independently recorded anchor.
 
 Keep your changes in a separate branch; record the commands, expected versus actual result and exactly what you implemented. Add only genuinely personally demonstrated skills to your résumé.
+
+### Personal browser reliability exercise
+
+Run the real Chromium suite described in the README. In your own disposable local workshop, deliberately hold one preview while moving keyboard focus, then simulate a committed request whose response was lost. Explain why keeping the request identity makes recovery different from a new review; demonstrate that generation does not advance on the retry. Verify that changing the search budget removes outdated evidence and that 320px width remains usable without clipping. Record your own implementation and test output before discussing it as a personal contribution.

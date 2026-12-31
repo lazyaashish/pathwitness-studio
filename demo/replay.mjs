@@ -16,7 +16,7 @@ function render(){
  const result=$("result");result.replaceChildren();
  if(state.preview)renderReview(result,state.request,state.preview,state.receipt_id?"Saved receipt "+state.receipt_id:"Captured preview · "+state.action);
  else add(result,"p","Start with the next step to see exact review evidence.","empty");
- if(state.action==="stale-rejected")add(result,"p","This preview belongs to the earlier head. Saving was rejected; it is not current evidence.","note");
+ if(state.action==="stale-rejected"||state.action==="intervening-commit")add(result,"p",state.action==="stale-rejected"?"This preview belongs to the earlier head. Saving was rejected; it is not current evidence.":"This preview belongs to the earlier head after reviewer B saved. It is not current evidence.","note");
  const h=$("history");h.replaceChildren();if(!state.history.length)add(h,"p","No saved review.","muted");
  for(const entry of state.history){const row=add(h,"div",undefined,"course-card");add(row,"strong","#"+entry.generation+" · "+entry.mode+" · "+entry.status);add(row,"code",entry.id);const a=add(row,"a","Download full verified prefix");a.href=entry.path;a.download="pathwitness-"+position.scene+"-"+entry.generation+".json";}
 }

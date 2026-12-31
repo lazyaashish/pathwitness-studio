@@ -3,7 +3,7 @@ const add=(parent,tag,content,cls)=>{const e=document.createElement(tag);if(cont
 const pretty=v=>JSON.stringify(v,null,2);
 function raw(parent,label,v){const d=add(parent,"details");add(d,"summary",label);add(d,"pre",pretty(v));}
 function list(parent,label,items){if(!items.length)return;add(parent,"h3",label);let ul=add(parent,"ul");for(const it of items){add(ul,"li",typeof it==="string"?it:Object.entries(it).map(([k,v])=>k+": "+(Array.isArray(v)?v.join(", "):typeof v==="object"?JSON.stringify(v):v)).join(" · "));}}
-function table(parent,head,rows){const t=add(parent,"table"),tr=add(add(t,"thead"),"tr");for(const v of head){let th=add(tr,"th",v);th.scope="col";}const b=add(t,"tbody");for(const row of rows){const line=add(b,"tr");for(const v of row)add(line,"td",v);}return t;}
+function table(parent,head,rows){const wrapper=add(parent,"div",undefined,"table-scroll");wrapper.tabIndex=0;wrapper.setAttribute("role","region");wrapper.setAttribute("aria-label",head[0]+" table");const t=add(wrapper,"table"),tr=add(add(t,"thead"),"tr");for(const v of head){let th=add(tr,"th",v);th.scope="col";}const b=add(t,"tbody");for(const row of rows){const line=add(b,"tr");for(const v of row)add(line,"td",v);}return t;}
 export function renderReview(root,req,p,meta){
  const data=summarize(req,p);root.replaceChildren();
  const v=add(root,"div",undefined,"verdict "+data.status);add(v,"strong",data.verdict[0]);add(v,"span",data.verdict[1]);

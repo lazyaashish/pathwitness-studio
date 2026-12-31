@@ -110,3 +110,13 @@ python -m tools.verify_install /tmp/pathwitness-install/bin/python dist/*.whl
 ```
 
 CI configuration repeats the source tests and installed-wheel checks; hosted execution status must be read from the repository rather than inferred from this configuration.
+
+**Native Chromium gate (optional test dependency; local workspace and static replay only):**
+
+```sh
+python -m pip install '.[browser-test]'
+python -m playwright install chromium
+PW_BROWSER=1 python -m unittest discover -s tests -p test_browser.py -v
+```
+
+The browser suite checks scope invalidation, stale two-tab commits, commit-response loss and same-operation recovery, displaced versus intentionally moved keyboard focus, stable receipt pagination/export, 320–1280px reflow, and the actual finite replay of all 25 states, 19 transitions and eight exact evidence prefixes. The local workshop clears outdated unsaved results on selection changes; historical or rejected previews are explicitly labelled. These checks do not establish accessibility conformance or institutional approval.

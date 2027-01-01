@@ -8,11 +8,10 @@ who approved it. No restore/import into active workspaces.
 from __future__ import annotations
 import json
 from .model import canonical,digest,keys,ident,sha,ContractError
-from .store import normalize_request,compute_preview,MAX_HISTORY,MAX_OBJECT_BYTES,StoreError
+from .store import (normalize_request,compute_preview,MAX_HISTORY,MAX_OBJECT_BYTES,StoreError,
+                    MAX_ARCHIVE_BYTES,MAX_REPLAY_BUDGET,declared_replay_budget)
 from .checker import check
 
-MAX_ARCHIVE_BYTES=16*1024*1024
-MAX_REPLAY_BUDGET=2_000_000
 
 class ArchiveError(ValueError):pass
 class ArchiveLimit(ArchiveError):pass
@@ -67,7 +66,7 @@ def verify_archive(data,expected_head=None):
             r=normalize_request(item["request"])
             if canonical(r)!=canonical(item["request"]):raise ArchiveError("request is not normalized")
             if len(canonical(item["preview"]))>MAX_OBJECT_BYTES:raise ArchiveLimit("oversized preview")
-            work+=0 if r["mode"]=="check" else r["node_budget"]*(2 if r["mode"]=="compare" else 1)
+            work+=declared_replay_budget(r)
             if work>MAX_REPLAY_BUDGET:raise ArchiveLimit("declared total replay budget exceeds supported bound")
             requests.append(r)
         parent=None;prior=None;seen=set();statuses=[]

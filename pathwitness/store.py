@@ -23,6 +23,31 @@ MAX_TOTAL_BYTES = 64*1024*1024
 MAX_WORKSPACES = 32
 MAX_HISTORY = 256
 MAX_PAGE = 20
+# Portable-prefix limits are shared by admission and the independent verifier.
+MAX_ARCHIVE_BYTES = 16*1024*1024
+MAX_REPLAY_BUDGET = 2_000_000
+
+
+def declared_replay_budget(r):
+    """Cost of normalized request; compare can perform two bounded searches."""
+    if r["mode"] == "check":
+        return 0
+    return r["node_budget"] * (2 if r["mode"] == "compare" else 1)
+
+
+def archive_record_bytes(request_bytes, preview_bytes, receipt_bytes):
+    # Canonical JSON uses no padding; replace the three null placeholders
+    # (4 bytes each). SHA-256 receipt IDs always occupy the same 64 bytes.
+    envelope = {"receipt_id":"0"*64,"receipt":None,"request":None,"preview":None}
+    return len(canonical(envelope))-12+request_bytes+preview_bytes+receipt_bytes
+
+
+def archive_prefix_bytes(name, record_bytes, count):
+    # Brackets are present in the empty envelope. Add one separator per
+    # non-first record. Workspace IDs are canonicalized exactly as on export.
+    envelope = {"format":"pathwitness-prefix-v1","workspace":name,
+                "head":"0"*64,"records":[]}
+    return len(canonical(envelope))+record_bytes+max(0,count-1)
 
 class StoreError(ValueError): pass
 class StaleHead(StoreError): pass
@@ -289,6 +314,51 @@ class Store:
             raise OperationConflict("operation ID already used for different review")
         return {"replayed":True,**self._row_receipt(db,row,True)}
 
+    def _require_portable_prefix(self, db, r, p, receipt):
+        """Admit new receipts only if their full prefix fits the export contract.
+
+        Run inside the same write transaction as the head CAS, after the
+        prospective immutable objects are prepared but before receipt insertion.
+        Use exact canonical lengths, no historical preview replay, and never
+        charge for an exact retry (handled before this step). Legacy prefixes
+        outside the bound remain readable/retryable but cannot grow.
+        """
+        name = r["workspace"]
+        count = 1
+        work = declared_replay_budget(r)
+        size = archive_record_bytes(len(canonical(r)),len(canonical(p)),len(canonical(receipt)))
+        rows = db.execute("""SELECT q.generation,q.request_id,
+            a.kind AS request_kind,a.payload AS request_payload,a.size AS request_size,
+            b.kind AS preview_kind,b.size AS preview_size,length(b.payload) AS preview_length,
+            c.kind AS receipt_kind,c.size AS receipt_size,length(c.payload) AS receipt_length
+            FROM receipts q JOIN objects a ON a.id=q.request_id
+            JOIN objects b ON b.id=q.preview_id JOIN objects c ON c.id=q.receipt_id
+            WHERE q.workspace=? ORDER BY q.generation""",(name,))
+        for row in rows:
+            # Validate indexed lengths and each prior budget's immutable source.
+            if (row["generation"]!=count or row["request_kind"]!="request" or
+                row["preview_kind"]!="preview" or row["receipt_kind"]!="receipt" or
+                type(row["request_payload"]) is not bytes or len(row["request_payload"])!=row["request_size"] or
+                row["preview_size"]!=row["preview_length"] or row["receipt_size"]!=row["receipt_length"]):
+                raise CorruptStore("invalid portable prefix index")
+            try:
+                prior=json.loads(row["request_payload"].decode("ascii"))
+                if (canonical(prior)!=row["request_payload"] or digest(prior)!=row["request_id"] or
+                    prior["mode"] not in ("solve","check","diagnose","compare")):
+                    raise CorruptStore("invalid portable prefix request")
+                integer(prior["node_budget"],1,MAX_BUDGET)
+            except (KeyError,ValueError,TypeError,UnicodeError,RecursionError) as e:
+                raise CorruptStore("invalid portable prefix request") from e
+            count+=1
+            work+=declared_replay_budget(prior)
+            size+=archive_record_bytes(row["request_size"],row["preview_size"],row["receipt_size"])
+        if count!=r["expected_generation"]+1:
+            raise CorruptStore("portable prefix generation mismatch")
+        if work>MAX_REPLAY_BUDGET:
+            raise CapacityError("Verified prefix replay budget would be exceeded; use a smaller search budget or a new workspace. Nothing saved.")
+        if archive_prefix_bytes(name,size,count)>MAX_ARCHIVE_BYTES:
+            raise CapacityError("Verified prefix byte limit would be exceeded; use a new workspace. Nothing saved.")
+
     def _before_commit(self):
         """Test hook; no external callbacks in service."""
 
@@ -326,6 +396,7 @@ class Store:
                      "check_id":self._put(db,"check",c) if c is not None else None,
                      "mode":r["mode"],"status":p["status"]}
             rid=self._put(db,"receipt",receipt)
+            self._require_portable_prefix(db,r,p,receipt)
             db.execute("INSERT INTO receipts VALUES(?,?,?,?,?,?)",
                        (r["workspace"],receipt["generation"],r["operation_id"],receipt["request_id"],pid,rid))
             changed=db.execute("UPDATE workspaces SET generation=?,head=? WHERE name=? AND generation=? AND head IS ?",

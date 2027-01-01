@@ -66,6 +66,23 @@ class HttpTests(unittest.TestCase):
             self.assertEqual(p["preview"]["status"],want)
             self.save(r,p)
         self.assertEqual(self.j("GET","/api/head")["generation"],4)
+    def test_portable_prefix_budget_error_is_definite_and_history_stays_exportable(self):
+        saved=[]
+        for n in range(2):
+            r=self.demo("baseline","High"+str(n),1_000_000);saved.append(self.save(r,self.preview(r)))
+        rid=saved[-1]["receipt_id"]
+        old=self.req("GET","/api/export?id="+rid)[2]
+        self.assertEqual(verify_archive(old,rid)["declared_replay_budget"],2_000_000)
+        r=self.demo("baseline","Over",1);p=self.preview(r)
+        error=self.j("POST","/api/commit",{"request":r,"preview_id":p["preview_id"]},expected=413)
+        self.assertEqual(error["error"],"CapacityError")
+        self.assertIn("Nothing saved",error["message"])
+        head=self.j("GET","/api/head");self.assertEqual((head["generation"],head["head"]),(2,rid))
+        self.assertEqual(self.req("GET","/api/export?id="+rid)[2],old)
+        check=self.demo("invalid","ExplicitCheck",1_000_000)
+        c=self.save(check,self.preview(check));self.assertEqual(c["receipt"]["generation"],3)
+        data=self.req("GET","/api/export?id="+c["receipt_id"])[2]
+        self.assertEqual(verify_archive(data,c["receipt_id"])["declared_replay_budget"],2_000_000)
     def test_concurrent_stale_and_stable_history(self):
         r=self.demo("baseline","Old");p=self.preview(r)
         a=self.demo("baseline","New");self.save(a,self.preview(a))

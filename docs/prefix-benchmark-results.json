@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "generation": 1,
+      "prefix_bytes": 2928,
+      "commit_ms": 2.046,
+      "export_ms": 3.338,
+      "declared_budget": 1
+    },
+    {
+      "generation": 16,
+      "prefix_bytes": 46635,
+      "commit_ms": 4.183,
+      "export_ms": 35.447,
+      "declared_budget": 16
+    },
+    {
+      "generation": 64,
+      "prefix_bytes": 186603,
+      "commit_ms": 13.815,
+      "export_ms": 153.272,
+      "declared_budget": 64
+    },
+    {
+      "generation": 128,
+      "prefix_bytes": 373342,
+      "commit_ms": 22.178,
+      "export_ms": 357.157,
+      "declared_budget": 128
+    },
+    {
+      "generation": 256,
+      "prefix_bytes": 747102,
+      "commit_ms": 29.244,
+      "export_ms": 536.993,
+      "declared_budget": 256
+    }
+  ],
+  "total_commit_seconds": 4.8993,
+  "fixture": "synthetic baseline with 1 declared node; one local run, timing descriptive only"
+}

@@ -70,6 +70,11 @@ $("save").onclick=()=>run(async()=>{
    root.prepend(caution);
    say("Review conflicts with saved state. Preview again before saving.",true);
    try{await head();await loadHistory(true);}catch{say("Review conflicts with saved state. History could not refresh; refresh before previewing again.",true);}
+  }else if(e.code==="CapacityError"){
+   draft=null;const root=$("result");root.dataset.kind="unsaved";
+   const caution=add(root,"p","Not saved — workspace capacity limit. This is only a preview.","note");
+   root.prepend(caution);
+   say(e.message,true);
   }else{
    // The request might have committed before its response was lost. Keep
    // exact operation identity so deliberate retry can recover one receipt.

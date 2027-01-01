@@ -108,6 +108,25 @@ class BrowserJourneys(unittest.TestCase):
         self.assertTrue(p.locator("#save").is_disabled())
         self.assertFalse(self.errors)
 
+    def test_portable_prefix_capacity_is_not_ambiguous_save(self):
+        for i in range(2):
+            r=demo_request(self.store,"Workshop","High"+str(i),"baseline",1_000_000)
+            self.store.commit(r,self.store.preview(r)["preview_id"])
+        p=self.p;self.click("refresh");self.status("Workspace refreshed. Preview again.")
+        self.assertEqual(p.locator("#generation").inner_text(),"2")
+        self.preview();self.click("save");self.status("Verified prefix replay budget would be exceeded")
+        p.locator("#prepare:enabled").wait_for()
+        self.assertEqual(p.locator("#result").get_attribute("data-kind"),"unsaved")
+        self.assertIn("Not saved — workspace capacity limit",p.locator("#result").inner_text())
+        self.assertTrue(p.locator("#save").is_disabled());self.focus(p,"prepare")
+        self.assertEqual(p.locator("#generation").inner_text(),"2")
+        rid=self.store.head("Workshop")["head"]
+        with p.expect_download() as download:
+            p.locator("a[href='/api/export?id="+rid+"']").click()
+        self.assertEqual(verify_archive(Path(download.value.path()).read_bytes(),rid)["records"],2)
+        p.locator("#story").select_option("invalid");self.preview();self.save()
+        self.assertEqual(self.store.head("Workshop")["generation"],3)
+        self.assertFalse(self.errors)
     def test_two_tabs_reject_stale_save_and_explicit_repreview(self):
         p=self.p;self.preview()
         other=self.page();other.locator("#story").select_option("conditional");self.preview(other);self.save(other)

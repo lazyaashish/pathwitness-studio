@@ -10,7 +10,7 @@ from pathwitness.archive import export_prefix, verify_archive, ArchiveLimit
 from pathwitness.__main__ import demo_request
 from pathwitness.model import canonical
 from pathwitness.store import (Store, CapacityError, archive_record_bytes,
-    archive_prefix_bytes, StaleHead)
+    archive_prefix_bytes, StaleHead, CorruptStore)
 
 class PortablePrefixTests(unittest.TestCase):
     def setUp(self):
@@ -104,6 +104,65 @@ class PortablePrefixTests(unittest.TestCase):
         self.assertEqual(self.snapshot(),before)
         index=0 if results[0] is not None else 1
         self.assertTrue(self.s.commit(*pending[index])['replayed'])
+    def test_corrupt_older_preview_or_receipt_refuses_fresh_append(self):
+        first = self.save('First', 100)
+        second = self.save('Second', 100)
+        pristine = self.verify(second, 200)
+        r,pid = self.prepare('Third', 100)
+        other,pother = self.prepare('Elsewhere', 100, name='Other')
+        self.s.commit(other,pother)
+        for kind,oid,token,replacement in (
+            ('preview',first['receipt']['preview_id'],b'pathwitness-preview-v1',b'pathwitness-preview-v2'),
+            ('receipt',first['receipt_id'],b'pathwitness-receipt-v1',b'pathwitness-receipt-v2'),
+            ('request',first['receipt']['request_id'],b'pathwitness-commit-v1',b'pathwitness-commit-v2'),
+        ):
+            with self.subTest(kind=kind):
+                with sqlite3.connect(self.db) as db:
+                    original=db.execute('SELECT payload FROM objects WHERE id=?',(oid,)).fetchone()[0]
+                    corrupt=original.replace(token,replacement,1)
+                    self.assertNotEqual(original,corrupt)
+                    self.assertEqual(len(original),len(corrupt))
+                    db.execute('UPDATE objects SET payload=? WHERE id=?',(corrupt,oid))
+                before=self.snapshot()
+                with self.assertRaises(CorruptStore):
+                    export_prefix(self.s,'Workshop',second['receipt_id'])
+                # Head-only validation intentionally leaves this preview usable;
+                # commit must refuse to extend the corrupt historical prefix.
+                self.assertEqual(self.s.preview(r)['preview_id'],pid)
+                with self.assertRaises(CorruptStore): self.s.commit(r,pid)
+                self.assertEqual(self.snapshot(),before)
+                self.assertEqual(self.s.head('Workshop')['generation'],2)
+                # An unrelated, intact workspace remains readable/exportable.
+                self.assertEqual(self.s.head('Other')['generation'],1)
+                with sqlite3.connect(self.db) as db:
+                    db.execute('UPDATE objects SET payload=? WHERE id=?',(original,oid))
+                self.assertEqual(self.verify(second,200),pristine)
+        saved=self.s.commit(r,pid)
+        self.verify(saved,300)
+
+    def test_older_revision_dependencies_are_authenticated_before_append(self):
+        a=self.save('Baseline',10000)
+        b=self.save('Changed',10000,'revision')
+        r,pid=self.prepare('Fresh',10000)
+        pristine=self.verify(b,30000)
+        for key in ('catalog_revision','context_id','witness_id','check_id'):
+            with self.subTest(key=key):
+                oid=a['receipt'][key]
+                self.assertNotEqual(oid,b['receipt'][key])
+                with sqlite3.connect(self.db) as db:
+                    original=db.execute('SELECT payload FROM objects WHERE id=?',(oid,)).fetchone()[0]
+                    corrupt=original[:-1]+b'!'
+                    self.assertEqual(len(original),len(corrupt))
+                    db.execute('UPDATE objects SET payload=? WHERE id=?',(corrupt,oid))
+                before=self.snapshot()
+                self.assertEqual(self.s.preview(r)['preview_id'],pid)
+                with self.assertRaises(CorruptStore): self.s.commit(r,pid)
+                self.assertEqual(self.snapshot(),before)
+                with sqlite3.connect(self.db) as db:
+                    db.execute('UPDATE objects SET payload=? WHERE id=?',(original,oid))
+                self.assertEqual(self.verify(b,30000),pristine)
+        self.verify(self.s.commit(r,pid),40000)
+
     def test_size_oracle_on_all_modes_and_workspaces(self):
         # Independent full canonical serialization after each commit; all
         # envelopes, IDs and decimal digit transitions must count exactly.

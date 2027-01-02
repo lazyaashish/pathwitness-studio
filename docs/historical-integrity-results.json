@@ -1,0 +1,179 @@
+{
+  "scope": "Synthetic local source, exact release baseline; neither production data nor native browser revalidation.",
+  "base_source_zip_sha256": "361f656f67cce969477d6500b668baf138e08fd7175f692cd76d93ea9f929d4d",
+  "fresh_database_corruption_probes": {
+    "baseline": {
+      "results": [
+        {
+          "object": "request_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "preview_id",
+          "status": "APPENDED"
+        },
+        {
+          "object": "receipt_id",
+          "status": "APPENDED"
+        },
+        {
+          "object": "catalog_revision",
+          "status": "REFUSED"
+        },
+        {
+          "object": "context_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "witness_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "check_id",
+          "status": "REFUSED"
+        }
+      ],
+      "refused": 5,
+      "appended": 2
+    },
+    "candidate": {
+      "results": [
+        {
+          "object": "request_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "preview_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "receipt_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "catalog_revision",
+          "status": "REFUSED"
+        },
+        {
+          "object": "context_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "witness_id",
+          "status": "REFUSED"
+        },
+        {
+          "object": "check_id",
+          "status": "REFUSED"
+        }
+      ],
+      "refused": 7,
+      "appended": 0
+    }
+  },
+  "local_bounded_history_benchmarks": {
+    "baseline": {
+      "results": [
+        {
+          "generation": 1,
+          "prefix_bytes": 2928,
+          "commit_ms": 3.3,
+          "export_ms": 2.568,
+          "declared_budget": 1
+        },
+        {
+          "generation": 16,
+          "prefix_bytes": 46635,
+          "commit_ms": 6.667,
+          "export_ms": 43.359,
+          "declared_budget": 16
+        },
+        {
+          "generation": 64,
+          "prefix_bytes": 186603,
+          "commit_ms": 28.818,
+          "export_ms": 353.296,
+          "declared_budget": 64
+        },
+        {
+          "generation": 128,
+          "prefix_bytes": 373342,
+          "commit_ms": 24.656,
+          "export_ms": 327.719,
+          "declared_budget": 128
+        },
+        {
+          "generation": 256,
+          "prefix_bytes": 747102,
+          "commit_ms": 45.418,
+          "export_ms": 843.717,
+          "declared_budget": 256
+        }
+      ],
+      "total_commit_seconds": 9.4477,
+      "fixture": "synthetic baseline with 1 declared node; one local run, timing descriptive only"
+    },
+    "candidate": {
+      "results": [
+        {
+          "generation": 1,
+          "prefix_bytes": 2928,
+          "commit_ms": 4.254,
+          "export_ms": 1.812,
+          "declared_budget": 1
+        },
+        {
+          "generation": 16,
+          "prefix_bytes": 46635,
+          "commit_ms": 16.827,
+          "export_ms": 45.405,
+          "declared_budget": 16
+        },
+        {
+          "generation": 64,
+          "prefix_bytes": 186603,
+          "commit_ms": 69.769,
+          "export_ms": 196.27,
+          "declared_budget": 64
+        },
+        {
+          "generation": 128,
+          "prefix_bytes": 373342,
+          "commit_ms": 185.719,
+          "export_ms": 350.304,
+          "declared_budget": 128
+        },
+        {
+          "generation": 256,
+          "prefix_bytes": 747102,
+          "commit_ms": 292.247,
+          "export_ms": 752.576,
+          "declared_budget": 256
+        }
+      ],
+      "total_commit_seconds": 48.589,
+      "fixture": "synthetic baseline with 1 declared node; one local run, timing descriptive only"
+    }
+  },
+  "tests": {
+    "python_passed": 81,
+    "javascript_passed": 12,
+    "native_browser_not_run": 7
+  },
+  "static_replay": {
+    "packs": 8,
+    "scenes": 6,
+    "states": 25,
+    "transitions": 19
+  },
+  "offline_wheel": {
+    "wheel_bytes": 42508,
+    "sha256": "df759f746b84c23d6a232b029351f2f23b94d97962cef7d9dec34c60d901b2b2",
+    "exact_runtime_files": 16,
+    "cli_receipts": 2,
+    "http_receipts": 1,
+    "verified_prefix_records": 3,
+    "exact_web_assets": 5,
+    "outside_checkout": true
+  }
+}

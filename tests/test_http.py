@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -83,6 +84,26 @@ class HttpTests(unittest.TestCase):
         c=self.save(check,self.preview(check));self.assertEqual(c["receipt"]["generation"],3)
         data=self.req("GET","/api/export?id="+c["receipt_id"])[2]
         self.assertEqual(verify_archive(data,c["receipt_id"])["declared_replay_budget"],2_000_000)
+    def test_corrupt_older_evidence_rejects_commit_with_no_database_mutation(self):
+        a=self.demo('baseline','First');first=self.save(a,self.preview(a))
+        b=self.demo('baseline','Second');second=self.save(b,self.preview(b))
+        next_request=self.demo('baseline','Third');preview=self.preview(next_request)
+        oid=first['receipt']['preview_id']
+        with sqlite3.connect(self.db) as conn:
+            body=conn.execute('SELECT payload FROM objects WHERE id=?',(oid,)).fetchone()[0]
+            changed=body.replace(b'pathwitness-preview-v1',b'pathwitness-preview-v2',1)
+            self.assertNotEqual(changed,body)
+            conn.execute('UPDATE objects SET payload=? WHERE id=?',(changed,oid))
+            def snap(): return [conn.execute('SELECT * FROM '+t+' ORDER BY 1,2').fetchall() for t in ('objects','workspaces','receipts')]
+            conn.commit(); before=snap()
+        result=self.j('POST','/api/commit',{'request':next_request,'preview_id':preview['preview_id']},expected=500)
+        self.assertEqual(result['error'],'CorruptStore')
+        self.assertEqual(self.j('GET','/api/head')['head'],second['receipt_id'])
+        with sqlite3.connect(self.db) as fresh:
+            self.assertEqual([fresh.execute('SELECT * FROM '+t+' ORDER BY 1,2').fetchall() for t in ('objects','workspaces','receipts')],before)
+            fresh.execute('UPDATE objects SET payload=? WHERE id=?',(body,oid))
+        self.assertEqual(self.save(next_request,preview)['receipt']['generation'],3)
+
     def test_concurrent_stale_and_stable_history(self):
         r=self.demo("baseline","Old");p=self.preview(r)
         a=self.demo("baseline","New");self.save(a,self.preview(a))

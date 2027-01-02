@@ -319,39 +319,29 @@ class Store:
 
         Run inside the same write transaction as the head CAS, after the
         prospective immutable objects are prepared but before receipt insertion.
-        Use exact canonical lengths, no historical preview replay, and never
-        charge for an exact retry (handled before this step). Legacy prefixes
+        Validate stored evidence identities and exact canonical lengths, no
+        historical solver replay, and never charge for an exact retry (handled
+        before this step). Legacy prefixes
         outside the bound remain readable/retryable but cannot grow.
         """
         name = r["workspace"]
         count = 1
         work = declared_replay_budget(r)
         size = archive_record_bytes(len(canonical(r)),len(canonical(p)),len(canonical(receipt)))
-        rows = db.execute("""SELECT q.generation,q.request_id,
-            a.kind AS request_kind,a.payload AS request_payload,a.size AS request_size,
-            b.kind AS preview_kind,b.size AS preview_size,length(b.payload) AS preview_length,
-            c.kind AS receipt_kind,c.size AS receipt_size,length(c.payload) AS receipt_length
-            FROM receipts q JOIN objects a ON a.id=q.request_id
-            JOIN objects b ON b.id=q.preview_id JOIN objects c ON c.id=q.receipt_id
-            WHERE q.workspace=? ORDER BY q.generation""",(name,))
+        # Check the complete persisted evidence chain, not just the latest
+        # receipt and recorded byte lengths. A same-length corruption in an
+        # older preview used to pass admission, despite export rejecting it.
+        # Reuse read/export's immutable-object and witness validation on every
+        # prior row. This hashes canonical content and checks link identities,
+        # but deliberately does not rerun historical bounded solver searches.
+        rows = db.execute("SELECT * FROM receipts WHERE workspace=? ORDER BY generation", (name,))
         for row in rows:
-            # Validate indexed lengths and each prior budget's immutable source.
-            if (row["generation"]!=count or row["request_kind"]!="request" or
-                row["preview_kind"]!="preview" or row["receipt_kind"]!="receipt" or
-                type(row["request_payload"]) is not bytes or len(row["request_payload"])!=row["request_size"] or
-                row["preview_size"]!=row["preview_length"] or row["receipt_size"]!=row["receipt_length"]):
+            if row["generation"] != count:
                 raise CorruptStore("invalid portable prefix index")
-            try:
-                prior=json.loads(row["request_payload"].decode("ascii"))
-                if (canonical(prior)!=row["request_payload"] or digest(prior)!=row["request_id"] or
-                    prior["mode"] not in ("solve","check","diagnose","compare")):
-                    raise CorruptStore("invalid portable prefix request")
-                integer(prior["node_budget"],1,MAX_BUDGET)
-            except (KeyError,ValueError,TypeError,UnicodeError,RecursionError) as e:
-                raise CorruptStore("invalid portable prefix request") from e
-            count+=1
-            work+=declared_replay_budget(prior)
-            size+=archive_record_bytes(row["request_size"],row["preview_size"],row["receipt_size"])
+            prior = self._row_receipt(db, row, full=True)
+            count += 1
+            work += declared_replay_budget(prior["request"])
+            size += archive_record_bytes(*(len(canonical(prior[k])) for k in ("request", "preview", "receipt")))
         if count!=r["expected_generation"]+1:
             raise CorruptStore("portable prefix generation mismatch")
         if work>MAX_REPLAY_BUDGET:
